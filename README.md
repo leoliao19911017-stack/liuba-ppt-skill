@@ -1,6 +1,6 @@
 # coss-html-slides
 
-把材料做成 coss UI 风格的 HTML 演示稿，再从同一份源稿导出 16:9 PDF 和 PPTX。仓库包含两页中文示例、导出脚本和 [Agent 技能说明](SKILL.md)。
+把材料做成 coss UI 风格的 HTML 演示稿，再从同一份源稿导出 16:9 PDF 和 PPTX。仓库包含两页中文示例、导出脚本和 [Agent 技能说明](SKILL.md)。需要配图时，可使用 agent 已有的生图工具或 CLI。详见 [配图流程](references/images.md)。
 
 ## 安装到 Agent
 

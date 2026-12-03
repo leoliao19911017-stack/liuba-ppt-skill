@@ -1,6 +1,6 @@
 ---
 name: coss-html-slides
-description: 用 coss UI 风格制作或修改可翻页的 HTML 演示稿，并导出同版 16:9 PDF 和 PowerPoint（PPTX）。适用于用户指定 coss UI、HTML 源稿、浏览器放映或 HTML 转 PPT/PDF 的演示任务。
+description: 用 coss UI 风格制作或修改可翻页的 HTML 演示稿，按需用可用的生图工具或 CLI 配图，并导出同版 16:9 PDF 和 PowerPoint（PPTX）。适用于用户指定 coss UI、HTML 源稿、浏览器放映或 HTML 转 PPT/PDF 的演示任务。
 ---
 
 # coss UI HTML 演示稿
@@ -20,6 +20,10 @@ description: 用 coss UI 风格制作或修改可翻页的 HTML 演示稿，并�
   [data-slide]:last-child { break-after: auto; }
 }
 ~~~
+
+## 配图
+
+需要生图、处理图像素材或统一配图风格时，读 [演示稿配图](references/images.md)。先决定图片要帮助读者看懂什么，再用该 agent 已有的生图工具或 CLI 生成，并把图像保存为本地素材。纯格式转换沿用原图。
 
 ## 导出与检查
 
