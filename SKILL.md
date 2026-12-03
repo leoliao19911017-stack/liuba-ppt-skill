@@ -1,6 +1,6 @@
 ---
 name: liuba-ppt-skill
-description: 制作或修改可翻页的 HTML 演示稿，按主题、受众和品牌选配色，按需用生图工具或 CLI 配图，并导出同版 16:9 PDF 和 PowerPoint（PPTX）。适用于新建演示稿、浏览器放映及现有 HTML 转 PPT/PDF。
+description: 制作或修改可翻页的 HTML 演示稿，按主题、受众和品牌选配色，支持交互式放映和生图配图，并导出同版 16:9 PDF 和 PowerPoint（PPTX）。适用于新建演示稿、浏览器放映及现有 HTML 转 PPT/PDF。
 ---
 
 # liuba ppt skill
@@ -21,6 +21,10 @@ description: 制作或修改可翻页的 HTML 演示稿，按主题、受众和�
   [data-slide]:last-child { break-after: auto; }
 }
 ~~~
+
+## 放映动效
+
+模板已有定向转场、内容分层入场、进度条和可跳页的目录。按 [放映动效](references/motion.md) 选择力度，把动效留在 HTML 放映状态。打印时显示完整静态页面。
 
 ## 配图
 

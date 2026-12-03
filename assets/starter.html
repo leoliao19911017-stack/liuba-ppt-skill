@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="paper">
+<html lang="zh-CN" data-theme="paper" data-motion="subtle">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,6 +12,9 @@
     --mono: "Geist Mono", "Cascadia Mono", Consolas, monospace;
     --page-width: 1280px;
     --page-height: 720px;
+    --motion-quick: 140ms;
+    --motion-ui: 200ms;
+    --motion-ease: cubic-bezier(.22, .74, .24, 1);
     --strong-border: var(--accent);
     --warning-text: #654004;
     --warning-fill: #FFDFAB;
@@ -202,31 +205,97 @@
   .qa-card p { font-size: 17px; color: var(--muted); line-height: 1.5; }
   .qa-card .citation { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); color: var(--text); font-size: 14px; }
   .controls {
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    min-height: 42px; padding: 0 9px; border: 1px solid var(--border);
-    border-radius: 11px; background: var(--surface); box-shadow: var(--shadow);
+    display: grid; grid-template-columns: auto minmax(65px, 1fr) auto; align-items: center; gap: 10px;
+    width: min(462px, calc(100vw - 24px)); min-height: 54px; padding: 5px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow);
   }
-  .controls button {
-    display: inline-grid; place-items: center; min-width: 33px; height: 30px;
-    border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); cursor: pointer;
+  .controls[hidden] { display: none; }
+  .controls-group { display: flex; align-items: center; gap: 3px; }
+  .controls button, .picker-close, .picker-item {
+    min-width: 44px; min-height: 44px; padding: 0 11px;
+    border: 1px solid transparent; border-radius: 9px; background: transparent;
+    color: var(--text); cursor: pointer;
+    transition: background-color var(--motion-quick), border-color var(--motion-quick),
+      color var(--motion-quick), transform var(--motion-quick);
   }
-  .controls button:hover:enabled { background: var(--frame); border-color: var(--strong-border); }
-  .controls button:disabled { color: var(--muted); opacity: .62; cursor: default; }
-  .controls button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-  .counter { min-width: 62px; text-align: center; font: 600 13px/1 var(--mono); }
+  .controls button:hover:enabled, .picker-close:hover, .picker-item:hover {
+    background: var(--frame); border-color: var(--border);
+  }
+  .controls button:active:enabled, .picker-close:active, .picker-item:active { transform: scale(.96); }
+  .controls button:disabled { color: var(--muted); opacity: .55; cursor: default; }
+  .controls button:focus-visible, .picker-close:focus-visible, .picker-item:focus-visible {
+    outline: 2px solid var(--accent-text); outline-offset: 1px;
+  }
+  .picker-trigger, .picker-close { font-size: 14px; font-weight: 650; }
+  .nav-arrow { font-size: 20px; line-height: 1; }
+  .nav-status { display: grid; justify-items: center; gap: 7px; min-width: 0; }
+  .counter { color: var(--muted); font: 600 12px/1 var(--mono); font-variant-numeric: tabular-nums; }
+  .slide-progress {
+    width: min(100%, 136px); height: 4px; overflow: hidden;
+    border-radius: 999px; background: var(--frame);
+  }
+  .slide-progress span {
+    display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--accent-text);
+    transform: scaleX(var(--progress, 0)); transform-origin: left center;
+    transition: transform var(--motion-ui) var(--motion-ease);
+  }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  .slide-picker {
+    width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 14px;
+    border: 1px solid var(--border); border-radius: 18px;
+    background: var(--surface); color: var(--text); box-shadow: 0 20px 64px rgba(0,0,0,.20);
+    opacity: 0; transform: translateY(8px) scale(.974);
+    transition: opacity var(--motion-ui) var(--motion-ease), transform var(--motion-ui) var(--motion-ease),
+      display var(--motion-ui) allow-discrete, overlay var(--motion-ui) allow-discrete;
+  }
+  .slide-picker[open] { opacity: 1; transform: none; }
+  .slide-picker::backdrop {
+    background: rgba(16, 19, 24, .52); opacity: 0;
+    transition: opacity var(--motion-ui) var(--motion-ease),
+      display var(--motion-ui) allow-discrete, overlay var(--motion-ui) allow-discrete;
+  }
+  .slide-picker[open]::backdrop { opacity: 1; }
+  @starting-style {
+    .slide-picker[open] { opacity: 0; transform: translateY(8px) scale(.974); }
+    .slide-picker[open]::backdrop { opacity: 0; }
+  }
+  .picker-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: 6px; }
+  .picker-head h2 { font-size: 21px; }
+  .picker-list {
+    display: grid; gap: 4px; max-height: min(56dvh, 380px);
+    margin: 8px 0 0; padding: 3px; overflow-y: auto; list-style: none;
+  }
+  .picker-item {
+    display: grid; grid-template-columns: 39px minmax(0, 1fr); align-items: center;
+    gap: 11px; width: 100%; min-height: 52px; padding-block: 6px; text-align: left;
+    font-size: 15px; font-weight: 620; overflow-wrap: anywhere;
+  }
+  .picker-item[aria-current="page"] { background: var(--accent-soft); border-color: var(--border); color: var(--accent-text); }
+  .picker-number { font: 600 13px/1 var(--mono); }
+  :root[data-motion="off"] { --motion-quick: 0ms; --motion-ui: 0ms; }
+  @media (prefers-reduced-motion: reduce) {
+    :root { --motion-quick: 0ms; --motion-ui: 0ms; }
+  }
   @media screen {
     body { display: grid; min-height: 100dvh; place-items: center; }
     .presentation { display: grid; justify-items: center; gap: 12px; padding: 12px; }
     .deck { display: grid; gap: 12px; }
     .js-present .stage { width: var(--view-width); height: var(--view-height); overflow: hidden; border-radius: 7px; box-shadow: 0 5px 30px rgba(0,0,0,.085); }
-    .js-present .deck { display: block; width: var(--page-width); height: var(--page-height); transform: scale(var(--screen-scale)); transform-origin: top left; }
-    .js-present .slide:not(.active) { display: none; }
+    .js-present .deck { position: relative; display: block; width: var(--page-width); height: var(--page-height); transform: scale(var(--screen-scale)); transform-origin: top left; }
+    .js-present .slide { position: absolute; inset: 0; }
+    .js-present .slide:not(.active):not(.is-leaving) { display: none; }
+    .js-present .slide.is-leaving { z-index: 1; pointer-events: none; }
+    .js-present .slide.active { z-index: 2; }
   }
   @page { size: 1280px 720px; margin: 0; }
   @media print {
     html, body { width: 1280px; height: auto; min-height: 0; background: #fff; }
     body, .presentation, .stage, .deck { display: block; width: 1280px; height: auto; margin: 0; padding: 0; overflow: visible; transform: none; box-shadow: none; border-radius: 0; }
-    .controls { display: none !important; }
+    .controls, .slide-picker, .slide-picker::backdrop { display: none !important; }
+    .slide, [data-reveal] { transform: none !important; opacity: 1 !important; animation: none !important; transition: none !important; }
     .slide { display: grid !important; width: 1280px; height: 720px; break-inside: avoid; page-break-inside: avoid; break-after: page; page-break-after: always; transform: none; }
     .slide:last-child { break-after: auto; page-break-after: auto; }
   }
@@ -243,10 +312,10 @@
         </header>
         <div class="cover-layout">
           <div>
-            <h1 class="cover-title" id="cover-title"><span>从业务问题</span><span>到答案依据</span></h1>
-            <p class="cover-blurb">用一份示例工作指引，展示如何提问、查看回答，再回到对应资料核对。</p>
+            <h1 class="cover-title" data-reveal id="cover-title"><span>从业务问题</span><span>到答案依据</span></h1>
+            <p class="cover-blurb" data-reveal>用一份示例工作指引，展示如何提问、查看回答，再回到对应资料核对。</p>
           </div>
-          <div class="frame">
+          <div class="frame" data-reveal>
             <p class="frame-title">演示流程</p>
             <div class="card cover-card">
               <ol class="steps">
@@ -266,19 +335,19 @@
         </header>
         <div class="detail-body">
           <div>
-            <h2 class="detail-title" id="detail-title">一份资料，两次提问</h2>
-            <p class="detail-intro">问同一份工作指引，观察有依据与资料不足时的回答。</p>
+            <h2 class="detail-title" data-reveal id="detail-title">一份资料，两次提问</h2>
+            <p class="detail-intro" data-reveal>问同一份工作指引，观察有依据与资料不足时的回答。</p>
           </div>
           <div class="frame">
             <p class="frame-title">示例工作指引 v1.0</p>
             <div class="qa-grid">
-              <article class="card qa-card">
+              <article class="card qa-card" data-reveal>
                 <span class="qa-kind">可定位来源</span>
                 <h3>谁负责复核新建的项目清单？</h3>
                 <p>由项目负责人复核，复核后记录确认日期。</p>
                 <p class="citation">依据　《工作指引》v1.0 第 2 节</p>
               </article>
-              <article class="card qa-card">
+              <article class="card qa-card" data-reveal>
                 <span class="qa-kind" data-tone="warning">资料不足</span>
                 <h3>下一版指引什么时候发布？</h3>
                 <p>现有资料未列发布日期，可向文件维护人确认。</p>
@@ -292,55 +361,207 @@
     </div>
   </div>
   <nav class="controls" aria-label="演示翻页" hidden>
-    <button type="button" data-prev aria-label="上一页">←</button>
-    <output class="counter" data-counter role="status" aria-live="polite">1 / 2</output>
-    <button type="button" data-next aria-label="下一页">→</button>
+    <button type="button" class="picker-trigger" data-open-picker aria-haspopup="dialog" aria-controls="slide-picker">目录</button>
+    <div class="nav-status">
+      <span class="counter" data-counter aria-hidden="true">1 / 2</span>
+      <div class="slide-progress" data-progress role="progressbar" aria-label="演示进度"
+           aria-valuemin="0" aria-valuemax="2" aria-valuenow="1"><span></span></div>
+      <span class="visually-hidden" data-announcement role="status" aria-live="polite"></span>
+    </div>
+    <div class="controls-group">
+      <button type="button" class="nav-arrow" data-prev aria-label="上一页">←</button>
+      <button type="button" class="nav-arrow" data-next aria-label="下一页">→</button>
+    </div>
   </nav>
+  <dialog class="slide-picker" id="slide-picker" aria-labelledby="picker-title">
+    <div class="picker-head">
+      <h2 id="picker-title">演示目录</h2>
+      <button type="button" class="picker-close" data-close-picker>关闭</button>
+    </div>
+    <ol class="picker-list" data-picker-list></ol>
+  </dialog>
 </main>
 <script>
   (() => {
-    const slides = Array.from(document.querySelectorAll('[data-slide]'));
+    const screen = matchMedia('screen');
+    if (!screen.matches) return;
+
+    const root = document.documentElement;
+    const slides = [...document.querySelectorAll('[data-slide]')];
     const controls = document.querySelector('.controls');
     const prev = controls.querySelector('[data-prev]');
     const next = controls.querySelector('[data-next]');
     const counter = controls.querySelector('[data-counter]');
-    let index = 0;
+    const progress = controls.querySelector('[data-progress]');
+    const announcement = controls.querySelector('[data-announcement]');
+    const openPicker = controls.querySelector('[data-open-picker]');
+    const picker = document.querySelector('#slide-picker');
+    const pickerList = picker.querySelector('[data-picker-list]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const ease = 'cubic-bezier(.22, .74, .24, 1)';
+    const motion = {
+      subtle: { slideMs: 240, distance: 26, itemMs: 235, stagger: 32, offset: 9 },
+      showcase: { slideMs: 360, distance: 62, itemMs: 310, stagger: 46, offset: 20 },
+    };
 
-    function renderSlide(position) {
-      index = Math.max(0, Math.min(slides.length - 1, position));
-      slides.forEach((slide, slideIndex) => slide.classList.toggle('active', slideIndex === index));
-      counter.textContent = (index + 1) + ' / ' + slides.length;
-      prev.disabled = index === 0;
-      next.disabled = index === slides.length - 1;
+    const animations = new Set();
+    let leaving = null;
+    let index = -1;
+
+    function slideTitle(slide, position) {
+      const heading = document.getElementById(slide.getAttribute('aria-labelledby'))
+        ?? slide.querySelector('h1, h2, h3');
+      return slide.dataset.title || heading?.textContent.replace(/\s+/g, ' ').trim() || '第 ' + (position + 1) + ' 页';
     }
 
+    const titles = slides.map(slideTitle);
+
+    function clearLeaving() {
+      if (!leaving) return;
+      leaving.classList.remove('is-leaving');
+      leaving.removeAttribute('aria-hidden');
+      leaving = null;
+    }
+
+    function stopMotion() {
+      for (const animation of animations) animation.cancel();
+      animations.clear();
+      clearLeaving();
+    }
+
+    function animate(element, keyframes, options, onFinish) {
+      const animation = element.animate(keyframes, { easing: ease, ...options });
+      animations.add(animation);
+      animation.finished.then(() => {
+        animations.delete(animation);
+        onFinish?.();
+      }, () => animations.delete(animation));
+    }
+
+    function transition(outgoing, incoming, direction) {
+      const profile = root.dataset.motion === 'off' ? null : motion[root.dataset.motion] ?? motion.subtle;
+      if (!outgoing || !screen.matches || reduced.matches || !profile) return;
+
+      leaving = outgoing;
+      outgoing.classList.add('is-leaving');
+      outgoing.setAttribute('aria-hidden', 'true');
+
+      const travel = direction * profile.distance;
+      animate(outgoing, [
+        { opacity: 1, transform: 'translateX(0)' },
+        { opacity: 0, transform: 'translateX(' + (-travel * .4) + 'px)' },
+      ], { duration: profile.slideMs }, () => {
+        if (leaving === outgoing) clearLeaving();
+      });
+      animate(incoming, [
+        { opacity: .66, transform: 'translateX(' + travel + 'px)' },
+        { opacity: 1, transform: 'translateX(0)' },
+      ], { duration: profile.slideMs });
+
+      incoming.querySelectorAll('[data-reveal]').forEach((element, order) => {
+        animate(element, [
+          { opacity: .1, transform: 'translateY(' + profile.offset + 'px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ], { duration: profile.itemMs, delay: 24 + Math.min(order, 4) * profile.stagger, fill: 'backwards' });
+      });
+    }
+
+    function renderSlide(position) {
+      const target = Math.max(0, Math.min(slides.length - 1, position));
+      if (target === index) return;
+
+      stopMotion();
+      const outgoing = slides[index];
+      const direction = target > index ? 1 : -1;
+      index = target;
+      const current = slides[index];
+      outgoing?.classList.remove('active');
+      current.classList.add('active');
+      transition(outgoing, current, direction);
+
+      const page = index + 1;
+      counter.textContent = page + ' / ' + slides.length;
+      announcement.textContent = '第 ' + page + ' 页，共 ' + slides.length + ' 页。' + titles[index];
+      progress.setAttribute('aria-valuemax', slides.length);
+      progress.setAttribute('aria-valuenow', page);
+      progress.style.setProperty('--progress', page / slides.length);
+      prev.disabled = index === 0;
+      next.disabled = index === slides.length - 1;
+      pickerItems.forEach((item, position) => {
+        if (position === index) item.setAttribute('aria-current', 'page');
+        else item.removeAttribute('aria-current');
+      });
+    }
+
+    const pickerItems = titles.map((title, position) => {
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      const number = document.createElement('span');
+      const label = document.createElement('span');
+      button.type = 'button';
+      button.className = 'picker-item';
+      number.className = 'picker-number';
+      number.textContent = String(position + 1).padStart(2, '0');
+      label.textContent = title;
+      button.append(number, label);
+      button.addEventListener('click', () => {
+        picker.close();
+        renderSlide(position);
+      });
+      row.append(button);
+      pickerList.append(row);
+      return button;
+    });
+
     function resizeDeck() {
-      const scale = Math.max(0.1, Math.min(1, (innerWidth - 24) / 1280, (innerHeight - 78) / 720));
-      const rootStyle = document.documentElement.style;
-      rootStyle.setProperty('--screen-scale', scale);
-      rootStyle.setProperty('--view-width', (1280 * scale) + 'px');
-      rootStyle.setProperty('--view-height', (720 * scale) + 'px');
+      const scale = Math.max(0.05, Math.min(1, (innerWidth - 24) / 1280, (innerHeight - 94) / 720));
+      root.style.setProperty('--screen-scale', scale);
+      root.style.setProperty('--view-width', (1280 * scale) + 'px');
+      root.style.setProperty('--view-height', (720 * scale) + 'px');
     }
 
     prev.addEventListener('click', () => renderSlide(index - 1));
     next.addEventListener('click', () => renderSlide(index + 1));
-    addEventListener('resize', resizeDeck);
-    addEventListener('keydown', (event) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const key = event.key;
-      if (['ArrowRight', 'PageDown', 'ArrowLeft', 'PageUp', 'Home', 'End'].includes(key)) {
-        event.preventDefault();
-        if (key === 'Home') renderSlide(0);
-        else if (key === 'End') renderSlide(slides.length - 1);
-        else if (key === 'ArrowRight' || key === 'PageDown') renderSlide(index + 1);
-        else renderSlide(index - 1);
+    openPicker.addEventListener('click', () => {
+      picker.showModal();
+      pickerItems[index]?.focus();
+    });
+    picker.querySelector('[data-close-picker]').addEventListener('click', () => picker.close());
+    picker.addEventListener('close', () => {
+      if (screen.matches) openPicker.focus();
+    });
+    picker.addEventListener('pointerdown', event => {
+      if (event.target !== picker) return;
+      const { left, right, top, bottom } = picker.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+        picker.close();
       }
     });
 
-    const linkedIndex = slides.findIndex((slide) => '#' + slide.id === location.hash);
-    renderSlide(linkedIndex >= 0 ? linkedIndex : 0);
+    addEventListener('resize', resizeDeck);
+    reduced.addEventListener('change', stopMotion);
+    addEventListener('beforeprint', () => {
+      stopMotion();
+      if (picker.open) picker.close();
+    });
+    addEventListener('keydown', event => {
+      if (event.defaultPrevented || picker.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.target.closest?.('a, input, textarea, select, [contenteditable], [role="tablist"]')) return;
+
+      const actions = {
+        Home: 0, End: slides.length - 1, ArrowRight: index + 1, PageDown: index + 1,
+        ArrowLeft: index - 1, PageUp: index - 1,
+      };
+      if (!Object.hasOwn(actions, event.key)) return;
+      event.preventDefault();
+      renderSlide(actions[event.key]);
+    });
+
+    slides.forEach(slide => slide.classList.remove('active'));
+    const linkedIndex = slides.findIndex(slide => '#' + slide.id === location.hash);
+    root.classList.add('js-present');
     resizeDeck();
-    document.documentElement.classList.add('js-present');
+    renderSlide(linkedIndex >= 0 ? linkedIndex : 0);
     controls.hidden = false;
   })();
 </script>
