@@ -96,7 +96,7 @@ async function main() {
   const filename = basename(input, extension)
   const wantPdf = options.format !== 'pptx'
   const wantPptx = options.format !== 'pdf'
-  const executable = options.browser || process.env.COSS_CHROMIUM_EXECUTABLE
+  const executable = options.browser || process.env.LIUBA_CHROMIUM_EXECUTABLE || process.env.COSS_CHROMIUM_EXECUTABLE
   const browser = await chromium.launch({
     headless: true,
     ...(executable && { executablePath: resolve(executable) }),
