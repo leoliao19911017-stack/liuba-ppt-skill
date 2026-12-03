@@ -1,6 +1,6 @@
 # liuba ppt skill
 
-从一份 HTML 源稿导出 16:9 PDF 和 PPTX。技能内置 12 套 [主题配色](references/themes.md)，根据演示的受众和内容选用，也支持指定品牌色。需要配图时，可调用 agent 已有的 [生图工具或 CLI](references/images.md)。 HTML 可用定向转场、分层入场、进度条和跳页目录。详见 [放映动效](references/motion.md)。
+从一份 HTML 源稿导出 16:9 PDF 和 PPTX。默认采用原版黑白，还可按受众、主题和品牌选用 12 套备选配色。详见 [主题配色](references/themes.md)。需要配图时，可调用 agent 已有的 [生图工具或 CLI](references/images.md)。 HTML 可用定向转场、分层入场、进度条和跳页目录。详见 [放映动效](references/motion.md)。
 
 ## 安装到 Agent
 

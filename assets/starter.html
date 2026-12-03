@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="paper" data-motion="subtle">
+<html lang="zh-CN" data-theme="monochrome" data-motion="subtle">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,7 +21,25 @@
     --risk-text: #801E24;
     --risk-fill: #FFCBC3;
   }
-  :root, :root[data-theme="paper"] {
+  :root, :root[data-theme="monochrome"] {
+    --canvas: #FFFFFF;
+    --surface: #FFFFFF;
+    --frame: #F6F6F6;
+    --border: #E6E6E6;
+    --text: #171717;
+    --muted: #616161;
+    --accent: #171717;
+    --accent-soft: #F2F2F2;
+    --accent-text: #171717;
+  }
+  :root:not([data-theme]), :root[data-theme="monochrome"] {
+    --strong-border: #D6D6D6;
+    --warning-text: #171717;
+    --warning-fill: #F2F2F2;
+    --risk-text: #171717;
+    --risk-fill: #E6E6E6;
+  }
+  :root[data-theme="paper"] {
     --canvas: #F3F1EC;
     --surface: #FFFFFF;
     --frame: #EAE6DE;
