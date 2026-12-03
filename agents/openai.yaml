@@ -1,0 +1,4 @@
+interface:
+  display_name: "coss UI ��ʾ��"
+  short_description: "�� coss UI ������� HTML ��ʾ�岢���� PDF �� PowerPoint"
+  default_prompt: "�� $coss-html-slides ������������� coss UI �����ʾ�壬���� HTML��PDF �� PPTX��"
