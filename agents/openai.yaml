@@ -1,4 +1,4 @@
 interface:
   display_name: "liuba ppt skill"
-  short_description: "制作会自动选配色的 HTML 演示稿，支持配图并导出 PDF 和 PPTX"
-  default_prompt: "用 $liuba-ppt-skill 把这份材料做成演示稿，按受众和主题选配色，交付 HTML、PDF 和 PPTX。"
+  short_description: "编排逐页文案和版式，制作 HTML 演示稿并导出 PDF 和 PPTX"
+  default_prompt: "用 $liuba-ppt-skill 把这份材料编排成演示稿，根据每页证据安排版式，交付 HTML、PDF 和 PPTX。"

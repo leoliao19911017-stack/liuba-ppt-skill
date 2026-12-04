@@ -2,6 +2,8 @@
 
 从一份 HTML 源稿导出 16:9 PDF 和 PPTX。默认采用原版黑白，还可按受众、主题和品牌选用 12 套备选配色。详见 [主题配色](references/themes.md)。需要配图时，可调用 agent 已有的 [生图工具或 CLI](references/images.md)。 HTML 可用定向转场、分层入场、进度条和跳页目录。详见 [放映动效](references/motion.md)。
 
+制作新稿时，先排好整套叙事和逐页标题，再按证据选择版式。详见 [逐页文案与版式](references/editorial-layout.md)。
+
 ## 样式预览
 
 ### 默认黑白
